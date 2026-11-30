@@ -1,0 +1,2026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🧵 String Art Pro v6 · Global Solver & Real Size Export</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+    body {
+      background: #12121f;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      margin: 0;
+      padding: 20px;
+    }
+    .app {
+      max-width: 1420px;
+      width: 100%;
+      background: #1e1e32;
+      border-radius: 32px;
+      padding: 26px 30px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.7);
+      color: #ececf5;
+    }
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      border-bottom: 1px solid #3d3d60;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+    }
+    h1 {
+      margin: 0;
+      font-weight: 500;
+      font-size: 1.9rem;
+      letter-spacing: -0.4px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: #2f2c58;
+      color: #bdb4ff;
+      border: 1px solid #564fa6;
+      border-radius: 20px;
+      padding: 4px 12px;
+      letter-spacing: 0.3px;
+    }
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 370px;
+      gap: 28px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .canvas-wrapper {
+      background: #141425;
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: inset 0 0 0 1px #3a3a5a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    #canvas-container {
+      width: 100%;
+      max-width: 760px;
+      aspect-ratio: 1 / 1;
+      background: #0a0a16;
+      border-radius: 18px;
+      overflow: hidden;
+      position: relative;
+      user-select: none;
+      touch-action: none;
+    }
+    #canvas-container.framing {
+      cursor: grab;
+    }
+    #canvas-container.framing:active {
+      cursor: grabbing;
+    }
+    #canvas-container canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .view-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      max-width: 760px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .seg-tabs {
+      display: inline-flex;
+      background: #242442;
+      border-radius: 24px;
+      padding: 3px;
+      border: 1px solid #3c3c64;
+    }
+    .seg-tabs button {
+      background: transparent;
+      border: none;
+      color: #a8a8d0;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .seg-tabs button.active {
+      background: #6c5ce7;
+      color: #fff;
+    }
+    .overlay-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: #b4b4dd;
+    }
+    .overlay-control input[type="range"] {
+      width: 110px;
+      height: 5px;
+      background: #34345a;
+      border-radius: 8px;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .overlay-control input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      background: #a29bfe;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+    .progress {
+      width: 100%;
+      max-width: 760px;
+      height: 6px;
+      background: #2a2a48;
+      border-radius: 6px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .progress > div {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #6c5ce7, #a29bfe);
+      transition: width 0.15s;
+    }
+    .upload-row {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+      max-width: 760px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+    .upload-row label {
+      background: #333355;
+      padding: 10px 20px;
+      border-radius: 40px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid #5a5a80;
+      flex: 1 1 auto;
+    }
+    .upload-row label:hover {
+      background: #44446a;
+    }
+    .upload-row input[type="file"] {
+      display: none;
+    }
+    .btn {
+      background: #6c5ce7;
+      border: 1px solid #8a7af0;
+      padding: 10px 20px;
+      border-radius: 40px;
+      font-weight: 600;
+      color: white;
+      cursor: pointer;
+      transition: 0.15s;
+      flex: 1 1 auto;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+    .btn:hover {
+      background: #7d6ff0;
+      transform: scale(0.98);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid #6c5ce7;
+      color: #cbc4ff;
+    }
+    .btn-outline:hover {
+      background: #2f2f50;
+    }
+    .btn-pdf {
+      background: #2d7a5a;
+      border-color: #3e9a74;
+    }
+    .btn-pdf:hover {
+      background: #3a8f6a;
+    }
+    .btn-stop {
+      background: #8a3a4a;
+      border-color: #b04a5e;
+    }
+    .sample-row {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+      max-width: 760px;
+      margin-top: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      color: #8c8cb8;
+    }
+    .sample-pill {
+      background: #242442;
+      border: 1px solid #3f3f6a;
+      color: #c4c4eb;
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .sample-pill:hover {
+      background: #33335a;
+      border-color: #6c5ce7;
+    }
+    .panel {
+      background: #1a1a30;
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: inset 0 0 0 1px #3a3a5a;
+    }
+    .panel h3 {
+      margin: 0 0 14px 0;
+      font-weight: 500;
+      font-size: 0.98rem;
+      letter-spacing: 0.2px;
+      color: #b8b8e0;
+      border-bottom: 1px solid #333355;
+      padding-bottom: 10px;
+    }
+    .slider-group {
+      margin-bottom: 13px;
+    }
+    .slider-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      color: #cbc4ff;
+      margin-bottom: 4px;
+    }
+    .slider-group input[type="range"] {
+      width: 100%;
+      height: 6px;
+      background: #34345a;
+      border-radius: 10px;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .slider-group input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      background: #a29bfe;
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 0 8px #6c5ce7;
+    }
+    .slider-group input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      background: #a29bfe;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+    }
+    .slider-group select {
+      width: 100%;
+      background: #262648;
+      color: #ececf5;
+      border: 1px solid #44446a;
+      border-radius: 10px;
+      padding: 6px 8px;
+      font-size: 0.86rem;
+    }
+    .hint {
+      font-size: 0.73rem;
+      color: #8a8ab8;
+      margin-top: 3px;
+      line-height: 1.3;
+    }
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 10px 0 8px;
+      flex-wrap: wrap;
+      font-size: 0.85rem;
+    }
+    .checkbox-group label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      color: #d0d0f0;
+    }
+    .info-badge {
+      background: #262648;
+      border-radius: 16px;
+      padding: 10px 16px;
+      font-size: 0.8rem;
+      color: #b8b8e5;
+      margin-top: 12px;
+      text-align: center;
+      width: 100%;
+      max-width: 760px;
+      line-height: 1.4;
+    }
+    .flex-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      width: 100%;
+      max-width: 760px;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #333355;
+      margin: 13px 0;
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="header-row">
+    <h1>🧵 String Art Pro · Real Size Export</h1>
+    <span class="badge">v6 · Global Optical Solver + Eulerian Single Thread</span>
+  </div>
+
+  <div class="main-grid">
+    <!-- Left: Canvas & Exports -->
+    <div class="canvas-wrapper">
+      <div id="canvas-container">
+        <canvas id="stringCanvas" width="900" height="900"></canvas>
+      </div>
+
+      <div class="view-bar">
+        <div class="seg-tabs">
+          <button id="tabResult" class="active" type="button">🧵 String Art</button>
+          <button id="tabFrame" type="button">🎯 Frame / Crop Photo</button>
+        </div>
+        <div class="overlay-control" id="overlayBox">
+          <span>Photo peek</span>
+          <input type="range" id="overlaySlider" min="0" max="0.85" value="0" step="0.05">
+        </div>
+      </div>
+
+      <div class="progress"><div id="progressBar"></div></div>
+
+      <div class="upload-row">
+        <label for="imageUpload">📁 Upload Image</label>
+        <input type="file" id="imageUpload" accept="image/*">
+        <button class="btn" id="renderBtn" type="button">⚡ Render</button>
+        <button class="btn btn-stop" id="stopBtn" type="button" disabled>⏹ Stop</button>
+        <button class="btn btn-outline" id="resetBtn" type="button">↺ Reset</button>
+      </div>
+
+      <div class="sample-row">
+        <span>Quick test shapes:</span>
+        <button class="sample-pill" data-sample="portrait" type="button">Portrait</button>
+        <button class="sample-pill" data-sample="ring" type="button">Ring</button>
+        <button class="sample-pill" data-sample="square" type="button">Square</button>
+        <button class="sample-pill" data-sample="star" type="button">Star</button>
+      </div>
+
+      <div class="flex-row">
+        <button class="btn btn-pdf" id="pdfBtn" type="button" style="flex:2;">📄 Export PDF (Real Size)</button>
+        <button class="btn btn-outline" id="svgBtn" type="button" style="flex:1;">📐 Export SVG</button>
+        <button class="btn btn-outline" id="pathTxtBtn" type="button" style="flex:1;">🧾 Path (.txt)</button>
+        <button class="btn btn-outline" id="printBtn" type="button" style="flex:1;">🖨️ Print</button>
+      </div>
+
+      <div class="info-badge" id="infoText">
+        ⬆️ Upload a photo (or pick a quick test shape) · drag to frame inside the ring · Render
+      </div>
+    </div>
+
+    <!-- Right: Controls -->
+    <div class="panel">
+      <h3>⚙️ Thread & Global Solver</h3>
+
+      <div class="slider-group">
+        <label>📍 Pins <span id="pinsLabel">300</span></label>
+        <input type="range" id="pinsSlider" min="80" max="500" value="300" step="10">
+        <div class="hint">More pins = sharper curves & finer detail, evenly distributed around the circle.</div>
+      </div>
+
+      <div class="slider-group">
+        <label>✏️ Max lines <span id="linesLabel">4000</span></label>
+        <input type="range" id="linesSlider" min="400" max="8000" value="4000" step="100">
+        <div class="hint">Upper cap. Use thinner thread for more woven lines & smoother gradients.</div>
+      </div>
+
+      <div class="slider-group">
+        <label>🧵 Thread thickness (mm) <span id="threadLabel">0.15</span></label>
+        <input type="range" id="threadSlider" min="0.06" max="0.60" value="0.15" step="0.01">
+        <div class="hint">Physical thread diameter. Solved & previewed in true linear light (gamma 2.2).</div>
+      </div>
+
+      <div class="slider-group">
+        <label>🎨 Thread / board</label>
+        <select id="colorSelect">
+          <option value="dark">Black thread on white board</option>
+          <option value="light">White thread on black board</option>
+        </select>
+      </div>
+
+      <div class="slider-group">
+        <label>🎯 Calculation grid</label>
+        <select id="qualitySelect">
+          <option value="220">Fast · 220 px</option>
+          <option value="260" selected>Balanced · 260 px</option>
+          <option value="320">High · 320 px (slower)</option>
+        </select>
+      </div>
+
+      <div class="slider-group">
+        <label>✨ Edge detail boost <span id="edgeLabel">2.5</span></label>
+        <input type="range" id="edgeSlider" min="0.0" max="5.0" value="2.5" step="0.25">
+        <div class="hint">Protects fine features (eyes, eyebrows, crisp edges) from being washed out.</div>
+      </div>
+
+      <hr>
+      <h3>🖼️ Photo Framing & Tone</h3>
+
+      <div class="slider-group">
+        <label>🔍 Zoom <span id="zoomLabel">1.00×</span></label>
+        <input type="range" id="zoomSlider" min="0.80" max="2.50" value="1.00" step="0.05">
+        <div class="hint">Switch to <b>Frame / Crop Photo</b> to drag & center your subject tightly.</div>
+      </div>
+
+      <div class="slider-group">
+        <label>☀️ Brightness <span id="brightnessLabel">0</span></label>
+        <input type="range" id="brightnessSlider" min="-60" max="60" value="0" step="5">
+      </div>
+
+      <div class="slider-group">
+        <label>🔆 Contrast <span id="contrastLabel">1.15</span></label>
+        <input type="range" id="contrastSlider" min="0.5" max="2.0" value="1.15" step="0.05">
+      </div>
+
+      <div class="slider-group">
+        <label>🔎 Sharpness <span id="sharpnessLabel">1.1</span></label>
+        <input type="range" id="sharpnessSlider" min="0.5" max="2.5" value="1.1" step="0.1">
+      </div>
+
+      <div class="checkbox-group">
+        <label><input type="checkbox" id="bgRemoveCheck"> 🧽 Remove near-white bg</label>
+        <label><input type="checkbox" id="showPinNumbers" checked> 🔢 Pin numbers</label>
+        <label><input type="checkbox" id="showPinHeatmap"> 📊 Pin load ring</label>
+      </div>
+
+      <div class="flex-row" style="margin-top:6px;">
+        <button class="btn btn-outline" id="resetFiltersBtn" type="button" style="flex:1;padding:7px 14px;font-size:0.82rem;">↺ Reset framing & tone</button>
+      </div>
+
+      <hr>
+      <h3>🖨️ Real-Size Print</h3>
+
+      <div class="slider-group">
+        <label>📐 Circle diameter (cm) <span id="diameterLabel">30</span></label>
+        <input type="range" id="diameterSlider" min="15" max="80" value="30" step="1">
+      </div>
+
+      <div class="slider-group">
+        <label>🖨️ PDF DPI <span id="dpiLabel">300</span></label>
+        <input type="range" id="dpiSlider" min="150" max="300" value="300" step="50">
+      </div>
+
+      <div class="slider-group">
+        <label>📏 Export canvas <span id="exportPxLabel">3543 px</span></label>
+      </div>
+
+      <div class="slider-group">
+        <label>🖥️ Preview size <span id="sizeLabel">900 px</span></label>
+        <input type="range" id="sizeSlider" min="600" max="2000" value="900" step="100">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- jsPDF for direct real-size PDF export -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+<!--
+  Global String Art Solver (pure JS, runs in Web Worker or inline fallback).
+
+  Why v6 fixes asymmetry, missing details, and pin-scaling issues:
+  1. Global Optimization instead of forward-only greedy chaining:
+     All valid chords are optimized simultaneously (non-negative coordinate
+     descent in optical-depth space, followed by perceptual binary add/drop
+     refinement). No starting-pin bias, no sector hogging, no dead-end traps.
+  2. True Beer-Lambert linear-light optics + sRGB gamma (2.2):
+     A 0.15 mm thread covering 20% of a pixel leaves 80% linear reflectance,
+     which perceptually is 0.80^(1/2.2) = 0.903 (~10% darkening, not 20%).
+     Both solver and preview use the exact same physical optical model.
+  3. Exact diagonal coverage (sec(theta) = sqrt(1 + g^2)) so 45-deg lines
+     deposit the same ink per unit length as horizontal/vertical lines.
+  4. Perceptual Sobel edge weighting + gentle pure-background relaxation so
+     small high-contrast features (eyes, lips, corners) are never erased.
+  5. Exact Eulerian trail (Hierholzer's algorithm + minimal rim-hop parity
+     repair) turns the globally optimal chord set into ONE unbroken continuous
+     thread path with zero interior jump chords.
+-->
+<script id="solverSource">
+  function* stringArtGlobalSolve(params) {
+    const {
+      lum,           // Float32Array(N*N), 0..255 grayscale
+      size,          // N (calculation grid)
+      pins,          // number of pins
+      maxLines,      // upper cap on chords
+      alpha,         // physical optical depth per pass: threadMm / pxMm
+      mode,          // 'dark' (black thread on white) | 'light' (white thread on black)
+      edgeBoost,     // Sobel edge importance multiplier (0..5)
+      sweeps = 6,    // continuous coordinate-descent sweeps
+    } = params;
+
+    const N = size;
+    const NN = N * N;
+    const isDark = mode === 'dark';
+    const invGamma = 1 / 2.2;
+
+    // 1. Target perceptual sRGB brightness in [0, 1] and Beer-Lambert optical depth tau
+    //    For dark-on-white: sim_srgb = exp(-tau / 2.2), starts at 1 (white), drops toward 0 (black).
+    //    For light-on-black: sim_srgb = (1 - exp(-tau))^(1/2.2), starts at 0 (black), rises toward 1 (white).
+    const targetSrgb = new Float32Array(NN);
+    const targetTau = new Float32Array(NN);
+    const TAU_MAX = 2.8;
+    for (let i = 0; i < NN; i++) {
+      const s = Math.max(0, Math.min(1, lum[i] / 255));
+      targetSrgb[i] = s;
+      if (isDark) {
+        const clamped = Math.max(0.045, s);
+        targetTau[i] = Math.min(TAU_MAX, -2.2 * Math.log(clamped));
+      } else {
+        const lin = Math.pow(Math.min(0.985, s), 2.2);
+        targetTau[i] = Math.min(TAU_MAX, -Math.log(Math.max(0.015, 1 - lin)));
+      }
+    }
+
+    // 2. Perceptual importance map: Sobel edge magnitude (smoothed) + gentle background relaxation
+    const grad = new Float32Array(NN);
+    let maxG = 1e-6;
+    for (let y = 1; y < N - 1; y++) {
+      const row = y * N;
+      for (let x = 1; x < N - 1; x++) {
+        const i = row + x;
+        const gx = (lum[i + 1] - lum[i - 1]) * 0.5;
+        const gy = (lum[i + N] - lum[i - N]) * 0.5;
+        const g = Math.hypot(gx, gy);
+        grad[i] = g;
+        if (g > maxG) maxG = g;
+      }
+    }
+    // Find ~98th percentile via lightweight histogram so one tiny spike doesn't crush all edges
+    const hist = new Uint32Array(256);
+    const invMax = 255 / maxG;
+    for (let i = 0; i < NN; i++) hist[Math.min(255, (grad[i] * invMax) | 0)]++;
+    let acc = 0, p98Bin = 255;
+    const cutoff = NN * 0.985;
+    for (let b = 0; b < 256; b++) {
+      acc += hist[b];
+      if (acc >= cutoff) { p98Bin = Math.max(1, b); break; }
+    }
+    const gScale = 1 / ((p98Bin / 255) * maxG + 1e-6);
+    for (let i = 0; i < NN; i++) grad[i] = Math.min(1, grad[i] * gScale);
+
+    // 5x5 separable box blur on grad so thin edges get a 2px halo of importance
+    const tmpG = new Float32Array(NN);
+    for (let y = 0; y < N; y++) {
+      const row = y * N;
+      for (let x = 0; x < N; x++) {
+        let s = 0, c = 0;
+        for (let dx = -2; dx <= 2; dx++) {
+          const xx = x + dx;
+          if (xx >= 0 && xx < N) { s += grad[row + xx]; c++; }
+        }
+        tmpG[row + x] = s / c;
+      }
+    }
+    const W = new Float32Array(NN);
+    for (let y = 0; y < N; y++) {
+      for (let x = 0; x < N; x++) {
+        let s = 0, c = 0;
+        for (let dy = -2; dy <= 2; dy++) {
+          const yy = y + dy;
+          if (yy >= 0 && yy < N) { s += tmpG[yy * N + x]; c++; }
+        }
+        const i = y * N + x;
+        const isPureBg = isDark ? (targetSrgb[i] > 0.94) : (targetSrgb[i] < 0.06);
+        const bgW = isPureBg ? (isDark ? 0.65 : 0.25) : 1.0;
+        W[i] = (1.0 + edgeBoost * (s / c)) * bgW;
+      }
+    }
+
+    yield { type: 'stage', progress: 0.05, text: 'Tracing chord geometry…' };
+
+    // 3. Pin coordinates & flat packed chord table
+    //    Pack each pixel entry into ONE Uint32: (pixelIdx << 12) | covQ
+    //    pixelIdx < 512*512 = 262144 (18 bits), covQ in 0..4095 (12 bits, scale = 1/2048 so covers up to 2.0)
+    const c = (N - 1) / 2;
+    const r = (N - 1) / 2 - 0.5;
+    const px = new Float64Array(pins);
+    const py = new Float64Array(pins);
+    for (let i = 0; i < pins; i++) {
+      const ang = (i / pins) * 2 * Math.PI - Math.PI / 2;
+      px[i] = c + r * Math.cos(ang);
+      py[i] = c + r * Math.sin(ang);
+    }
+
+    const minSkip = Math.max(3, Math.round(pins / 24));
+    // First pass: count valid chords and estimate total pixel entries
+    let numChords = 0;
+    for (let a = 0; a < pins; a++) {
+      for (let b = a + minSkip; b < pins; b++) {
+        if (pins - (b - a) < minSkip) continue;
+        numChords++;
+      }
+    }
+
+    const chordA = new Uint16Array(numChords);
+    const chordB = new Uint16Array(numChords);
+    const chordStart = new Int32Array(numChords + 1);
+    const chordDenom = new Float32Array(numChords);
+
+    // Dynamic growable Uint32 buffer for packed pixel entries
+    let cap = Math.max(1024, Math.ceil(numChords * N * 1.45));
+    let packed = new Uint32Array(cap);
+    let pLen = 0;
+
+    const COV_SCALE = 2048;
+    const INV_COV_SCALE = 1 / COV_SCALE;
+
+    let ci = 0;
+    for (let a = 0; a < pins; a++) {
+      for (let b = a + minSkip; b < pins; b++) {
+        if (pins - (b - a) < minSkip) continue;
+        chordA[ci] = a;
+        chordB[ci] = b;
+        chordStart[ci] = pLen;
+
+        let x0 = px[a], y0 = py[a], x1 = px[b], y1 = py[b];
+        const steep = Math.abs(y1 - y0) > Math.abs(x1 - x0);
+        if (steep) { [x0, y0] = [y0, x0]; [x1, y1] = [y1, x1]; }
+        if (x0 > x1) { [x0, x1] = [x1, x0]; [y0, y1] = [y1, y0]; }
+        const g = (x1 - x0) === 0 ? 1 : (y1 - y0) / (x1 - x0);
+        // True physical length per major-axis step: sec(theta) = sqrt(1 + g^2)
+        const sec = Math.hypot(1, g);
+        const xs = Math.round(x0), xe = Math.round(x1);
+        const needed = (xe - xs + 1) * 2 + 4;
+        if (pLen + needed > cap) {
+          cap = Math.ceil((pLen + needed) * 1.35);
+          const next = new Uint32Array(cap);
+          next.set(packed.subarray(0, pLen));
+          packed = next;
+        }
+
+        let yy = y0 + g * (xs - x0);
+        let denom = 0;
+        for (let x = xs; x <= xe; x++) {
+          const ip = Math.floor(yy);
+          const f = yy - ip;
+          const v1 = (1 - f) * sec;
+          const v2 = f * sec;
+          if (v1 > 0.004) {
+            const X = steep ? ip : x, Y = steep ? x : ip;
+            if (X >= 0 && X < N && Y >= 0 && Y < N) {
+              const idx = Y * N + X;
+              const q = Math.min(4095, (v1 * COV_SCALE + 0.5) | 0);
+              packed[pLen++] = (idx << 12) | q;
+              const ac = (q * INV_COV_SCALE) * alpha;
+              denom += W[idx] * ac * ac;
+            }
+          }
+          if (v2 > 0.004) {
+            const X = steep ? ip + 1 : x, Y = steep ? x : ip + 1;
+            if (X >= 0 && X < N && Y >= 0 && Y < N) {
+              const idx = Y * N + X;
+              const q = Math.min(4095, (v2 * COV_SCALE + 0.5) | 0);
+              packed[pLen++] = (idx << 12) | q;
+              const ac = (q * INV_COV_SCALE) * alpha;
+              denom += W[idx] * ac * ac;
+            }
+          }
+          yy += g;
+        }
+        chordDenom[ci] = denom;
+        ci++;
+      }
+      if ((a & 31) === 31) {
+        yield { type: 'stage', progress: 0.05 + 0.15 * (a / pins), text: `Tracing chords… ${Math.round(100 * a / pins)}%` };
+      }
+    }
+    chordStart[numChords] = pLen;
+
+    // Deterministic xorshift32 PRNG for reproducible shuffled sweeps
+    let seed = 0x12345678;
+    const randInt = (n) => {
+      seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5;
+      return ((seed >>> 0) % n);
+    };
+
+    const order = new Int32Array(numChords);
+    for (let i = 0; i < numChords; i++) order[i] = i;
+
+    // 4. Stage 1: Global Continuous Non-Negative Coordinate Descent (x in [0, 1])
+    //    Gentle Tikhonov regularization spreads load smoothly across adjacent pins for symmetry.
+    const x = new Float32Array(numChords);
+    const residual = new Float32Array(targetTau);
+    const reg = 0.05 * alpha * alpha * (N * 0.2);
+    const alphaScale = alpha * INV_COV_SCALE;
+
+    for (let sw = 0; sw < sweeps; sw++) {
+      // Fisher-Yates shuffle
+      for (let i = numChords - 1; i > 0; i--) {
+        const j = randInt(i + 1);
+        const t = order[i]; order[i] = order[j]; order[j] = t;
+      }
+      for (let oi = 0; oi < numChords; oi++) {
+        const k = order[oi];
+        const denom = chordDenom[k];
+        if (denom <= 1e-9) continue;
+        const s0 = chordStart[k], s1 = chordStart[k + 1];
+        const oldX = x[k];
+        let num = -reg * oldX;
+        for (let p = s0; p < s1; p++) {
+          const entry = packed[p];
+          const idx = entry >>> 12;
+          const ac = (entry & 0xfff) * alphaScale;
+          num += W[idx] * residual[idx] * ac;
+        }
+        let newX = oldX + num / (denom + reg);
+        if (newX < 0) newX = 0;
+        else if (newX > 1) newX = 1;
+        const dx = newX - oldX;
+        if (dx > 1e-5 || dx < -1e-5) {
+          x[k] = newX;
+          for (let p = s0; p < s1; p++) {
+            const entry = packed[p];
+            const idx = entry >>> 12;
+            const ac = (entry & 0xfff) * alphaScale;
+            residual[idx] -= dx * ac;
+          }
+        }
+      }
+      yield {
+        type: 'stage',
+        progress: 0.20 + 0.45 * ((sw + 1) / sweeps),
+        text: `Global optimization sweep ${sw + 1}/${sweeps}…`,
+      };
+    }
+
+    // 5. Stage 2: Global Perceptual Binary Refinement (xBin in {0, 1}) directly in sRGB space!
+    //    Gather active candidate chords (x > 0.015), sort descending by continuous weight x.
+    const candList = [];
+    for (let k = 0; k < numChords; k++) {
+      if (x[k] > 0.015) candList.push(k);
+    }
+    candList.sort((a, b) => x[b] - x[a]);
+
+    const xBin = new Uint8Array(numChords);
+    const tau = new Float32Array(NN);
+    let nSelected = 0;
+
+    // Seed from strong continuous chords (x >= 0.45, capped by maxLines)
+    for (let i = 0; i < candList.length; i++) {
+      const k = candList[i];
+      if (x[k] < 0.45 || nSelected >= maxLines) break;
+      xBin[k] = 1;
+      nSelected++;
+      const s0 = chordStart[k], s1 = chordStart[k + 1];
+      for (let p = s0; p < s1; p++) {
+        const entry = packed[p];
+        tau[entry >>> 12] += (entry & 0xfff) * alphaScale;
+      }
+    }
+
+    // Fast lookup table for sRGB optical transfer:
+    // dark:  srgb(t) = exp(-t / 2.2)
+    // light: includes realistic matte-black board ambient reflectance (~2.5%) so the slope
+    //        at tau=0 is finite and white-on-black doesn't over-penalize single stray threads.
+    const LUT_MAX_TAU = 12.0;
+    const LUT_N = 4096;
+    const LUT_SCALE = LUT_N / LUT_MAX_TAU;
+    const srgbLut = new Float32Array(LUT_N + 2);
+    const LIGHT_BASE_LIN = 0.025;
+    const LIGHT_BASE_SRGB = Math.pow(LIGHT_BASE_LIN, invGamma);
+    for (let i = 0; i <= LUT_N + 1; i++) {
+      const t = (i / LUT_N) * LUT_MAX_TAU;
+      if (isDark) {
+        srgbLut[i] = Math.exp(-t * invGamma);
+      } else {
+        const rLin = LIGHT_BASE_LIN + (1 - LIGHT_BASE_LIN) * (1 - Math.exp(-t));
+        srgbLut[i] = (Math.pow(rLin, invGamma) - LIGHT_BASE_SRGB) / (1 - LIGHT_BASE_SRGB);
+      }
+    }
+    const tauToSrgb = (t) => {
+      if (t <= 0) return isDark ? 1 : 0;
+      if (t >= LUT_MAX_TAU) return isDark ? srgbLut[LUT_N] : srgbLut[LUT_N];
+      const f = t * LUT_SCALE;
+      const i = f | 0;
+      return srgbLut[i] + (srgbLut[i + 1] - srgbLut[i]) * (f - i);
+    };
+
+    const BIN_SWEEPS = 3;
+    const cArr = Int32Array.from(candList);
+    for (let sw = 0; sw < BIN_SWEEPS; sw++) {
+      for (let i = cArr.length - 1; i > 0; i--) {
+        const j = randInt(i + 1);
+        const t = cArr[i]; cArr[i] = cArr[j]; cArr[j] = t;
+      }
+      let changed = 0;
+      for (let ci2 = 0; ci2 < cArr.length; ci2++) {
+        const k = cArr[ci2];
+        const cur = xBin[k];
+        if (cur === 0 && nSelected >= maxLines) continue;
+        const s0 = chordStart[k], s1 = chordStart[k + 1];
+        let deltaLoss = 0; // lossAlt - lossCur (negative = improvement!)
+        if (cur === 1) {
+          for (let p = s0; p < s1; p++) {
+            const entry = packed[p];
+            const idx = entry >>> 12;
+            const ac = (entry & 0xfff) * alphaScale;
+            const tCur = tau[idx];
+            const tAlt = tCur > ac ? tCur - ac : 0;
+            const target = targetSrgb[idx];
+            const eCur = tauToSrgb(tCur) - target;
+            const eAlt = tauToSrgb(tAlt) - target;
+            deltaLoss += W[idx] * (eAlt * eAlt - eCur * eCur);
+          }
+          if (deltaLoss < -1e-6) {
+            xBin[k] = 0;
+            nSelected--;
+            changed++;
+            for (let p = s0; p < s1; p++) {
+              const entry = packed[p];
+              const idx = entry >>> 12;
+              const ac = (entry & 0xfff) * alphaScale;
+              tau[idx] = tau[idx] > ac ? tau[idx] - ac : 0;
+            }
+          }
+        } else {
+          for (let p = s0; p < s1; p++) {
+            const entry = packed[p];
+            const idx = entry >>> 12;
+            const ac = (entry & 0xfff) * alphaScale;
+            const tCur = tau[idx];
+            const tAlt = tCur + ac;
+            const target = targetSrgb[idx];
+            const eCur = tauToSrgb(tCur) - target;
+            const eAlt = tauToSrgb(tAlt) - target;
+            deltaLoss += W[idx] * (eAlt * eAlt - eCur * eCur);
+          }
+          if (deltaLoss < -1e-6) {
+            xBin[k] = 1;
+            nSelected++;
+            changed++;
+            for (let p = s0; p < s1; p++) {
+              const entry = packed[p];
+              tau[entry >>> 12] += (entry & 0xfff) * alphaScale;
+            }
+          }
+        }
+      }
+      yield {
+        type: 'stage',
+        progress: 0.65 + 0.27 * ((sw + 1) / BIN_SWEEPS),
+        text: `Perceptual refinement ${sw + 1}/${BIN_SWEEPS} (${nSelected} lines)…`,
+      };
+      if (changed === 0) break;
+    }
+
+    yield { type: 'stage', progress: 0.94, text: 'Routing single continuous thread (Eulerian trail)…' };
+
+    // 6. Stage 3: Convert optimal binary chord set into ONE unbroken continuous thread path!
+    //    Build adjacency multigraph of selected chords.
+    const adj = Array.from({ length: pins }, () => []);
+    let edgeCount = 0;
+    const addEdge = (u, v) => {
+      const eid = edgeCount++;
+      adj[u].push([v, eid]);
+      adj[v].push([u, eid]);
+    };
+
+    for (let k = 0; k < numChords; k++) {
+      if (xBin[k]) addEdge(chordA[k], chordB[k]);
+    }
+
+    const coreLines = edgeCount;
+
+    // Pair odd-degree pins along the perimeter with minimum total rim distance,
+    // leaving 2 odd pins (start & end of open trail) at the largest gap.
+    const odd = [];
+    for (let p = 0; p < pins; p++) if (adj[p].length & 1) odd.push(p);
+
+    let rimSteps = 0;
+    if (odd.length > 2) {
+      // Compare the two cyclic pairings: (0,1),(2,3)... vs (1,2),(3,4)...
+      const m = odd.length;
+      const rimDist = (a, b) => (b - a + pins) % pins;
+      let bestCost = Infinity, bestShift = 0, bestDrop = 0;
+      for (let shift = 0; shift < 2; shift++) {
+        let total = 0, maxGap = -1, dropIdx = 0;
+        for (let i = 0; i < m; i += 2) {
+          const u = odd[(i + shift) % m];
+          const v = odd[(i + shift + 1) % m];
+          const d = rimDist(u, v);
+          total += d;
+          if (d > maxGap) { maxGap = d; dropIdx = i; }
+        }
+        const cost = total - maxGap;
+        if (cost < bestCost) { bestCost = cost; bestShift = shift; bestDrop = dropIdx; }
+      }
+      // Walk pin-by-pin along the outer nails between each paired odd pin (0 interior crossings!)
+      for (let i = 0; i < m; i += 2) {
+        if (i === bestDrop) continue;
+        const u = odd[(i + bestShift) % m];
+        const v = odd[(i + bestShift + 1) % m];
+        let cur = u;
+        while (cur !== v) {
+          const nxt = (cur + 1) % pins;
+          addEdge(cur, nxt);
+          rimSteps++;
+          cur = nxt;
+        }
+      }
+    }
+
+    // Connect any disconnected active components via rim walk (doubled to preserve parity)
+    const visited = new Uint8Array(pins);
+    const comps = [];
+    for (let p = 0; p < pins; p++) {
+      if (adj[p].length > 0 && !visited[p]) {
+        const comp = [];
+        const st = [p];
+        visited[p] = 1;
+        while (st.length) {
+          const u = st.pop();
+          comp.push(u);
+          for (const [v] of adj[u]) {
+            if (!visited[v]) { visited[v] = 1; st.push(v); }
+          }
+        }
+        comps.push(comp);
+      }
+    }
+    for (let ci2 = 1; ci2 < comps.length; ci2++) {
+      // Find closest pair along rim between comp 0 and comp ci2
+      const a0 = comps[0][0], b0 = comps[ci2][0];
+      let bestU = a0, bestV = b0, bestD = pins;
+      for (const u of comps[0]) {
+        for (const v of comps[ci2]) {
+          let d = Math.abs(u - v);
+          d = Math.min(d, pins - d);
+          if (d < bestD) { bestD = d; bestU = u; bestV = v; }
+        }
+      }
+      const fwd = (bestV - bestU + pins) % pins;
+      const step = fwd <= pins / 2 ? 1 : pins - 1;
+      let cur = bestU;
+      while (cur !== bestV) {
+        const nxt = (cur + step) % pins;
+        addEdge(cur, nxt);
+        addEdge(cur, nxt);
+        rimSteps += 2;
+        cur = nxt;
+      }
+    }
+
+    // Hierholzer's algorithm for exact Eulerian trail
+    let startPin = -1;
+    for (let p = 0; p < pins; p++) {
+      if (adj[p].length & 1) { startPin = p; break; }
+    }
+    if (startPin < 0) {
+      for (let p = 0; p < pins; p++) {
+        if (adj[p].length > 0) { startPin = p; break; }
+      }
+    }
+    if (startPin < 0) startPin = 0;
+
+    const usedE = new Uint8Array(edgeCount);
+    const ptr = new Int32Array(pins);
+    const stack = [startPin];
+    const sequence = [];
+    while (stack.length > 0) {
+      const u = stack[stack.length - 1];
+      const list = adj[u];
+      while (ptr[u] < list.length && usedE[list[ptr[u]][1]]) ptr[u]++;
+      if (ptr[u] < list.length) {
+        const [v, eid] = list[ptr[u]++];
+        usedE[eid] = 1;
+        stack.push(v);
+      } else {
+        sequence.push(stack.pop());
+      }
+    }
+    sequence.reverse();
+
+    // Compute pin-usage stats (excluding rim-step edges if desired, here full visits)
+    const pinVisits = new Int32Array(pins);
+    const quadrants = [0, 0, 0, 0];
+    for (let i = 0; i < sequence.length; i++) {
+      const p = sequence[i];
+      pinVisits[p]++;
+      quadrants[Math.min(3, Math.floor((p / pins) * 4))]++;
+    }
+    let unusedPins = 0, maxVisits = 0;
+    for (let p = 0; p < pins; p++) {
+      if (pinVisits[p] === 0) unusedPins++;
+      if (pinVisits[p] > maxVisits) maxVisits = pinVisits[p];
+    }
+
+    return {
+      type: 'done',
+      sequence,
+      coreLines,
+      rimSteps,
+      hitLimit: coreLines >= maxLines,
+      pinVisits: Array.from(pinVisits),
+      quadrants,
+      unusedPins,
+      maxVisits,
+    };
+  }
+
+  // Worker entry point
+  if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope) {
+    self.onmessage = (e) => {
+      const it = stringArtGlobalSolve(e.data);
+      for (;;) {
+        const r = it.next();
+        self.postMessage(r.value);
+        if (r.done) break;
+      }
+    };
+  }
+</script>
+
+<script>
+  (function() {
+    const $ = (id) => document.getElementById(id);
+    const canvasContainer = $('canvas-container');
+    const canvas = $('stringCanvas');
+    const progressBar = $('progressBar');
+    const infoText = $('infoText');
+
+    const tabResult = $('tabResult'), tabFrame = $('tabFrame');
+    const overlayBox = $('overlayBox'), overlaySlider = $('overlaySlider');
+
+    const fileInput = $('imageUpload');
+    const renderBtn = $('renderBtn'), stopBtn = $('stopBtn'), resetBtn = $('resetBtn');
+    const resetFiltersBtn = $('resetFiltersBtn');
+    const pdfBtn = $('pdfBtn'), svgBtn = $('svgBtn'), pathTxtBtn = $('pathTxtBtn'), printBtn = $('printBtn');
+
+    const pinsSlider = $('pinsSlider'), pinsLabel = $('pinsLabel');
+    const linesSlider = $('linesSlider'), linesLabel = $('linesLabel');
+    const threadSlider = $('threadSlider'), threadLabel = $('threadLabel');
+    const colorSelect = $('colorSelect'), qualitySelect = $('qualitySelect');
+    const edgeSlider = $('edgeSlider'), edgeLabel = $('edgeLabel');
+    const zoomSlider = $('zoomSlider'), zoomLabel = $('zoomLabel');
+    const brightnessSlider = $('brightnessSlider'), brightnessLabel = $('brightnessLabel');
+    const contrastSlider = $('contrastSlider'), contrastLabel = $('contrastLabel');
+    const sharpnessSlider = $('sharpnessSlider'), sharpnessLabel = $('sharpnessLabel');
+    const bgRemoveCheck = $('bgRemoveCheck'), showPinNumbersCheck = $('showPinNumbers');
+    const showPinHeatmapCheck = $('showPinHeatmap');
+    const diameterSlider = $('diameterSlider'), diameterLabel = $('diameterLabel');
+    const dpiSlider = $('dpiSlider'), dpiLabel = $('dpiLabel');
+    const exportPxLabel = $('exportPxLabel');
+    const sizeSlider = $('sizeSlider'), sizeLabel = $('sizeLabel');
+
+    // ---------- state ----------
+    const RING = 0.86;
+    let rawImage = null;          // HTMLImageElement or HTMLCanvasElement (full uploaded image)
+    let panX = 0, panY = 0;       // normalized pan in [-1, 1] relative to min image dimension
+    let viewMode = 'result';      // 'result' | 'frame'
+    let result = null;            // { sequence, coreLines, rimSteps, pins, threadMm, diameterCm, mode, hitLimit, pinVisits, quadrants, unusedPins, maxVisits }
+
+    function settings() {
+      return {
+        pins: parseInt(pinsSlider.value, 10),
+        lines: parseInt(linesSlider.value, 10),
+        threadMm: parseFloat(threadSlider.value),
+        mode: colorSelect.value,
+        calcSize: parseInt(qualitySelect.value, 10),
+        edgeBoost: parseFloat(edgeSlider.value),
+        zoom: parseFloat(zoomSlider.value),
+        brightness: parseFloat(brightnessSlider.value),
+        contrast: parseFloat(contrastSlider.value),
+        sharpness: parseFloat(sharpnessSlider.value),
+        bgRemove: bgRemoveCheck.checked,
+        showNumbers: showPinNumbersCheck.checked,
+        showHeatmap: showPinHeatmapCheck.checked,
+        diameterCm: parseFloat(diameterSlider.value),
+        dpi: parseInt(dpiSlider.value, 10),
+        previewSize: parseInt(sizeSlider.value, 10),
+        overlay: parseFloat(overlaySlider.value),
+      };
+    }
+
+    function getExportSizePx() {
+      const s = settings();
+      return Math.round(s.diameterCm / 2.54 * s.dpi / RING);
+    }
+
+    function updateLabels() {
+      pinsLabel.textContent = pinsSlider.value;
+      linesLabel.textContent = linesSlider.value;
+      threadLabel.textContent = parseFloat(threadSlider.value).toFixed(2);
+      edgeLabel.textContent = parseFloat(edgeSlider.value).toFixed(2);
+      zoomLabel.textContent = `${parseFloat(zoomSlider.value).toFixed(2)}×`;
+      brightnessLabel.textContent = brightnessSlider.value;
+      contrastLabel.textContent = parseFloat(contrastSlider.value).toFixed(2);
+      sharpnessLabel.textContent = parseFloat(sharpnessSlider.value).toFixed(1);
+      diameterLabel.textContent = diameterSlider.value;
+      dpiLabel.textContent = dpiSlider.value;
+      exportPxLabel.textContent = `${getExportSizePx()} px`;
+      sizeLabel.textContent = `${sizeSlider.value} px`;
+    }
+
+    // ---------- image framing & preprocessing ----------
+    function clamp8(v) { return v < 0 ? 0 : v > 255 ? 255 : v; }
+
+    // Draws the currently framed (zoomed + panned) photo onto a square n×n canvas
+    function renderFramedSource(n, s) {
+      const c = document.createElement('canvas');
+      c.width = c.height = n;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = s.mode === 'dark' ? '#ffffff' : '#000000';
+      ctx.fillRect(0, 0, n, n);
+      if (!rawImage) return c;
+
+      const iw = rawImage.naturalWidth || rawImage.width;
+      const ih = rawImage.naturalHeight || rawImage.height;
+      const baseSide = Math.min(iw, ih);
+      const cropSide = baseSide / s.zoom;
+      const cx = iw / 2 - panX * baseSide * 0.5;
+      const cy = ih / 2 - panY * baseSide * 0.5;
+      const sx = cx - cropSide / 2;
+      const sy = cy - cropSide / 2;
+
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(rawImage, sx, sy, cropSide, cropSide, 0, 0, n, n);
+      return c;
+    }
+
+    // Builds the preprocessed grayscale Float32Array(n*n) in 0..255
+    function buildLuminance(n, s) {
+      const framed = renderFramedSource(n, s);
+      const data = framed.getContext('2d').getImageData(0, 0, n, n).data;
+      let lum = new Float32Array(n * n);
+      const bgVal = s.mode === 'dark' ? 255 : 0;
+      for (let i = 0, p = 0; p < lum.length; i += 4, p++) {
+        const a = data[i + 3] / 255;
+        const y = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+        lum[p] = y * a + bgVal * (1 - a);
+      }
+      if (s.bgRemove) {
+        if (s.mode === 'dark') {
+          for (let p = 0; p < lum.length; p++) if (lum[p] > 230) lum[p] = 255;
+        } else {
+          for (let p = 0; p < lum.length; p++) if (lum[p] < 25) lum[p] = 0;
+        }
+      }
+      for (let p = 0; p < lum.length; p++) {
+        lum[p] = clamp8(128 + (lum[p] + s.brightness - 128) * s.contrast);
+      }
+      if (s.sharpness !== 1.0) {
+        const k = s.sharpness - 1.0;
+        const out = new Float32Array(lum.length);
+        for (let y = 0; y < n; y++) {
+          for (let x = 0; x < n; x++) {
+            let sum = 0, cnt = 0;
+            for (let dy = -1; dy <= 1; dy++) {
+              const yy = y + dy; if (yy < 0 || yy >= n) continue;
+              for (let dx = -1; dx <= 1; dx++) {
+                const xx = x + dx; if (xx < 0 || xx >= n) continue;
+                sum += lum[yy * n + xx]; cnt++;
+              }
+            }
+            const v = lum[y * n + x];
+            out[y * n + x] = clamp8(v + k * (v - sum / cnt));
+          }
+        }
+        lum = out;
+      }
+      return lum;
+    }
+
+    // ---------- geometry & physical linear-light rendering ----------
+    function geometry(size, pins) {
+      const half = size / 2;
+      const radius = half * RING;
+      const pts = new Array(pins);
+      for (let i = 0; i < pins; i++) {
+        const a = (i / pins) * 2 * Math.PI - Math.PI / 2;
+        pts[i] = { x: half + radius * Math.cos(a), y: half + radius * Math.sin(a), a };
+      }
+      return { half, radius, pts };
+    }
+
+    function palette(mode) {
+      return mode === 'dark'
+        ? { outer: '#ffffff', board: [248, 246, 240], thread: [18, 18, 20], pin: '#8d8d98', label: '#4d4d58' }
+        : { outer: '#08080f', board: [13, 13, 22], thread: [245, 238, 218], pin: '#7a7468', label: '#c2b384' };
+    }
+
+    // Renders the full string art onto `targetCanvas` using true physical Beer-Lambert
+    // linear-light optical-depth accumulation + sRGB gamma conversion.
+    // Matches the solver's optical physics AND real physical thread!
+    function drawPhysicalStringArt(targetCanvas, r, opts) {
+      const size = targetCanvas.width;
+      const ctx = targetCanvas.getContext('2d');
+      const { half, radius, pts } = geometry(size, r.pins);
+      const pal = palette(r.mode);
+      const isDark = r.mode === 'dark';
+
+      // Accumulate optical depth tau in Float32Array(size*size)
+      const buf = new Float32Array(size * size);
+      const pxPerMm = (size * RING) / (r.diameterCm * 10);
+      const alpha = r.threadMm * pxPerMm;
+      const seq = r.sequence;
+
+      for (let i = 1; i < seq.length; i++) {
+        const pA = pts[seq[i - 1]], pB = pts[seq[i]];
+        let x0 = pA.x, y0 = pA.y, x1 = pB.x, y1 = pB.y;
+        const steep = Math.abs(y1 - y0) > Math.abs(x1 - x0);
+        if (steep) { [x0, y0] = [y0, x0]; [x1, y1] = [y1, x1]; }
+        if (x0 > x1) { [x0, x1] = [x1, x0]; [y0, y1] = [y1, y0]; }
+        const g = (x1 - x0) === 0 ? 1 : (y1 - y0) / (x1 - x0);
+        const secAlpha = Math.hypot(1, g) * alpha;
+        const xs = Math.round(x0), xe = Math.round(x1);
+        let yy = y0 + g * (xs - x0);
+        for (let x = xs; x <= xe; x++) {
+          const ip = Math.floor(yy);
+          const f = yy - ip;
+          if (steep) {
+            if (x >= 0 && x < size) {
+              const row = x * size;
+              if (ip >= 0 && ip < size) buf[row + ip] += (1 - f) * secAlpha;
+              if (ip + 1 >= 0 && ip + 1 < size) buf[row + ip + 1] += f * secAlpha;
+            }
+          } else {
+            if (x >= 0 && x < size) {
+              if (ip >= 0 && ip < size) buf[ip * size + x] += (1 - f) * secAlpha;
+              if (ip + 1 >= 0 && ip + 1 < size) buf[(ip + 1) * size + x] += f * secAlpha;
+            }
+          }
+          yy += g;
+        }
+      }
+
+      // Convert optical depth -> linear light -> sRGB pixels
+      const imgData = ctx.createImageData(size, size);
+      const out = imgData.data;
+      const outerCol = isDark ? [255, 255, 255] : [8, 8, 15];
+      const bLin = pal.board.map(v => Math.pow(v / 255, 2.2));
+      const tLin = pal.thread.map(v => Math.pow(v / 255, 2.2));
+      const rSq = (radius + 1.5) * (radius + 1.5);
+
+      // Fast sRGB LUT for linear reflectance 0..1
+      const LUT = 4096;
+      const linToSrgb = new Uint8Array(LUT + 1);
+      for (let i = 0; i <= LUT; i++) {
+        const l = i / LUT;
+        const s = l <= 0.0031308 ? 12.92 * l : 1.055 * Math.pow(l, 1 / 2.4) - 0.055;
+        linToSrgb[i] = Math.max(0, Math.min(255, Math.round(s * 255)));
+      }
+
+      for (let y = 0; y < size; y++) {
+        const dy = y - half;
+        const dy2 = dy * dy;
+        const row = y * size;
+        for (let x = 0; x < size; x++) {
+          const dx = x - half;
+          const p = row + x;
+          const o = p * 4;
+          const tau = buf[p];
+          if (dx * dx + dy2 > rSq && tau === 0) {
+            out[o] = outerCol[0];
+            out[o + 1] = outerCol[1];
+            out[o + 2] = outerCol[2];
+            out[o + 3] = 255;
+            continue;
+          }
+          const trans = tau === 0 ? 1 : Math.exp(-tau); // uncovered board fraction
+          const cov = 1 - trans;
+          const rL = bLin[0] * trans + tLin[0] * cov;
+          const gL = bLin[1] * trans + tLin[1] * cov;
+          const bL = bLin[2] * trans + tLin[2] * cov;
+          out[o] = linToSrgb[(rL * LUT + 0.5) | 0];
+          out[o + 1] = linToSrgb[(gL * LUT + 0.5) | 0];
+          out[o + 2] = linToSrgb[(bL * LUT + 0.5) | 0];
+          out[o + 3] = 255;
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+
+      // Optional photo peek overlay (preview only)
+      if (opts.overlay > 0 && rawImage) {
+        const d = Math.round(radius * 2);
+        const s = settings();
+        const lum = buildLuminance(Math.min(400, d), s);
+        const side = Math.min(400, d);
+        const off = document.createElement('canvas');
+        off.width = off.height = side;
+        const octx = off.getContext('2d');
+        const id = octx.createImageData(side, side);
+        for (let i = 0; i < lum.length; i++) {
+          const v = lum[i] | 0;
+          id.data[i * 4] = v; id.data[i * 4 + 1] = v; id.data[i * 4 + 2] = v; id.data[i * 4 + 3] = 255;
+        }
+        octx.putImageData(id, 0, 0);
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(half, half, radius, 0, 2 * Math.PI);
+        ctx.clip();
+        ctx.globalAlpha = opts.overlay;
+        ctx.drawImage(off, half - radius, half - radius, radius * 2, radius * 2);
+        ctx.restore();
+      }
+
+      // Optional pin-load heatmap ring (shows pin distribution balance visually!)
+      if (opts.showHeatmap && r.pinVisits && r.maxVisits > 0) {
+        const barBase = radius + size * 0.008;
+        const barMax = size * 0.025;
+        for (let i = 0; i < r.pins; i++) {
+          const frac = r.pinVisits[i] / r.maxVisits;
+          const p = pts[i];
+          const x0 = half + barBase * Math.cos(p.a), y0 = half + barBase * Math.sin(p.a);
+          const x1 = half + (barBase + barMax * frac) * Math.cos(p.a);
+          const y1 = half + (barBase + barMax * frac) * Math.sin(p.a);
+          ctx.strokeStyle = `hsl(${Math.round(240 - frac * 200)}, 85%, 60%)`;
+          ctx.lineWidth = Math.max(1.5, (2 * Math.PI * radius) / r.pins * 0.65);
+          ctx.beginPath();
+          ctx.moveTo(x0, y0);
+          ctx.lineTo(x1, y1);
+          ctx.stroke();
+        }
+      }
+
+      // Draw pins & optional numbers
+      const dot = Math.max(1.4, size / 480);
+      ctx.fillStyle = pal.pin;
+      for (let i = 0; i < pts.length; i++) {
+        ctx.beginPath();
+        ctx.arc(pts[i].x, pts[i].y, dot, 0, 2 * Math.PI);
+        ctx.fill();
+      }
+      if (opts.showNumbers) {
+        const lr = radius + size * (opts.showHeatmap ? 0.052 : 0.04);
+        const spacing = (2 * Math.PI * lr) / r.pins;
+        const fontPx = Math.max(7, Math.min(size / 60, spacing * 0.85));
+        const charW = fontPx * 0.62 * String(r.pins).length;
+        const step = [1, 2, 5, 10, 20].find(k => spacing * k > charW * 1.15) || 20;
+        ctx.font = `${fontPx}px system-ui, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = pal.label;
+        for (let i = 0; i < pts.length; i += step) {
+          ctx.fillText(i + 1, half + lr * Math.cos(pts[i].a), half + lr * Math.sin(pts[i].a));
+        }
+      }
+    }
+
+    // Draws the interactive framing view (showing the exact tone-adjusted photo inside the pin ring)
+    function drawFramingView() {
+      const s = settings();
+      const size = canvas.width;
+      const ctx = canvas.getContext('2d');
+      const { half, radius, pts } = geometry(size, s.pins);
+
+      ctx.fillStyle = '#0d0d1a';
+      ctx.fillRect(0, 0, size, size);
+
+      if (!rawImage) {
+        drawPlaceholder();
+        return;
+      }
+
+      const side = Math.min(512, Math.round(radius * 2));
+      const lum = buildLuminance(side, s);
+      const off = document.createElement('canvas');
+      off.width = off.height = side;
+      const octx = off.getContext('2d');
+      const id = octx.createImageData(side, side);
+      for (let i = 0; i < lum.length; i++) {
+        const v = lum[i] | 0;
+        id.data[i * 4] = v; id.data[i * 4 + 1] = v; id.data[i * 4 + 2] = v; id.data[i * 4 + 3] = 255;
+      }
+      octx.putImageData(id, 0, 0);
+
+      // Draw dimmed full square behind, bright inside circle
+      ctx.save();
+      ctx.globalAlpha = 0.25;
+      ctx.drawImage(off, half - radius, half - radius, radius * 2, radius * 2);
+      ctx.restore();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(half, half, radius, 0, 2 * Math.PI);
+      ctx.clip();
+      ctx.drawImage(off, half - radius, half - radius, radius * 2, radius * 2);
+      ctx.restore();
+
+      // Pin ring guide
+      ctx.strokeStyle = '#a29bfe';
+      ctx.lineWidth = Math.max(2, size / 450);
+      ctx.beginPath();
+      ctx.arc(half, half, radius, 0, 2 * Math.PI);
+      ctx.stroke();
+
+      // Subtle crosshair
+      ctx.strokeStyle = 'rgba(162, 155, 254, 0.35)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.moveTo(half - radius, half); ctx.lineTo(half + radius, half);
+      ctx.moveTo(half, half - radius); ctx.lineTo(half, half + radius);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Pins dots
+      ctx.fillStyle = '#cbc4ff';
+      const dot = Math.max(1.3, size / 550);
+      for (let i = 0; i < pts.length; i += Math.max(1, Math.floor(s.pins / 120))) {
+        ctx.beginPath();
+        ctx.arc(pts[i].x, pts[i].y, dot, 0, 2 * Math.PI);
+        ctx.fill();
+      }
+    }
+
+    function drawPlaceholder() {
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#0a0a16';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#6f6fa0';
+      ctx.font = `${Math.round(canvas.width / 36)}px system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('🖼️ Upload a photo or pick a test shape below', canvas.width / 2, canvas.height / 2 - 20);
+      ctx.font = `${Math.round(canvas.width / 54)}px system-ui, sans-serif`;
+      ctx.fillStyle = '#8b8bb5';
+      ctx.fillText('v6 Global Optical Solver · Symmetric · Continuous Single Thread', canvas.width / 2, canvas.height / 2 + 28);
+    }
+
+    function redrawPreview() {
+      const s = settings();
+      canvas.width = canvas.height = s.previewSize;
+      canvasContainer.classList.toggle('framing', viewMode === 'frame' && !!rawImage);
+      overlayBox.style.visibility = (viewMode === 'result' && result) ? 'visible' : 'hidden';
+
+      if (viewMode === 'frame') {
+        drawFramingView();
+      } else if (result) {
+        drawPhysicalStringArt(canvas, result, {
+          showNumbers: s.showNumbers,
+          showHeatmap: s.showHeatmap,
+          overlay: s.overlay,
+        });
+      } else if (rawImage) {
+        drawFramingView();
+      } else {
+        drawPlaceholder();
+      }
+    }
+
+    function setViewMode(mode) {
+      viewMode = mode;
+      tabResult.classList.toggle('active', mode === 'result');
+      tabFrame.classList.toggle('active', mode === 'frame');
+      redrawPreview();
+    }
+
+    // ---------- drag-to-pan in Frame mode ----------
+    let dragging = false, dragStartX = 0, dragStartY = 0, panStartX = 0, panStartY = 0;
+    canvasContainer.addEventListener('pointerdown', (e) => {
+      if (viewMode !== 'frame' || !rawImage) return;
+      dragging = true;
+      dragStartX = e.clientX; dragStartY = e.clientY;
+      panStartX = panX; panStartY = panY;
+      canvasContainer.setPointerCapture(e.pointerId);
+    });
+    canvasContainer.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const rect = canvasContainer.getBoundingClientRect();
+      const s = settings();
+      const dx = (e.clientX - dragStartX) / (rect.width * RING) * (2 / s.zoom);
+      const dy = (e.clientY - dragStartY) / (rect.height * RING) * (2 / s.zoom);
+      panX = Math.max(-1.2, Math.min(1.2, panStartX + dx));
+      panY = Math.max(-1.2, Math.min(1.2, panStartY + dy));
+      redrawPreview();
+    });
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+    };
+    canvasContainer.addEventListener('pointerup', endDrag);
+    canvasContainer.addEventListener('pointercancel', endDrag);
+
+    // ---------- Web Worker runner ----------
+    let workerUrl = null, workerBroken = false;
+    let job = null;
+
+    function getWorker() {
+      if (workerBroken) return null;
+      try {
+        if (!workerUrl) {
+          const src = document.getElementById('solverSource').textContent;
+          workerUrl = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+        }
+        return new Worker(workerUrl);
+      } catch (e) {
+        workerBroken = true;
+        return null;
+      }
+    }
+
+    function setBusy(busy) {
+      [pdfBtn, svgBtn, pathTxtBtn, printBtn].forEach(b => { b.disabled = busy; });
+      stopBtn.disabled = !busy;
+    }
+
+    function stopJob() {
+      if (job) { job.cancel(); job = null; }
+      setBusy(false);
+    }
+
+    function threadLengthM(r) {
+      const { pts } = geometry(1, r.pins);
+      let len = 0;
+      for (let i = 1; i < r.sequence.length; i++) {
+        const a = pts[r.sequence[i - 1]], b = pts[r.sequence[i]];
+        len += Math.hypot(a.x - b.x, a.y - b.y);
+      }
+      return len / RING * r.diameterCm / 100;
+    }
+
+    function render() {
+      if (!rawImage) {
+        infoText.textContent = '⚠️ Upload an image (or click a test shape) first.';
+        return;
+      }
+      stopJob();
+      const s = settings();
+      const lum = buildLuminance(s.calcSize, s);
+      const pxMm = (s.diameterCm * 10) / s.calcSize;
+      const alpha = Math.min(1.5, s.threadMm / pxMm);
+
+      const params = {
+        lum,
+        size: s.calcSize,
+        pins: s.pins,
+        maxLines: s.lines,
+        alpha,
+        mode: s.mode,
+        edgeBoost: s.edgeBoost,
+        sweeps: 6,
+      };
+
+      const runToken = {};
+      let activeToken = runToken;
+      setBusy(true);
+      progressBar.style.width = '4%';
+      infoText.textContent = '⏳ Starting global optical solver…';
+      const t0 = performance.now();
+
+      const onMsg = (msg) => {
+        if (activeToken !== runToken) return;
+        if (msg.type === 'stage') {
+          progressBar.style.width = `${Math.round(msg.progress * 100)}%`;
+          infoText.textContent = `⏳ ${msg.text}`;
+          return;
+        }
+        if (msg.type === 'done') {
+          job = null;
+          setBusy(false);
+          progressBar.style.width = '100%';
+          result = {
+            sequence: msg.sequence,
+            coreLines: msg.coreLines,
+            rimSteps: msg.rimSteps,
+            pins: s.pins,
+            threadMm: s.threadMm,
+            diameterCm: s.diameterCm,
+            mode: s.mode,
+            hitLimit: msg.hitLimit,
+            pinVisits: msg.pinVisits,
+            quadrants: msg.quadrants,
+            unusedPins: msg.unusedPins,
+            maxVisits: msg.maxVisits,
+          };
+          setViewMode('result');
+          const secs = ((performance.now() - t0) / 1000).toFixed(2);
+          const q = result.quadrants.join(' / ');
+          infoText.textContent =
+            `✨ Done in ${secs}s · ${result.pins} pins · ${result.coreLines} lines`
+            + (result.rimSteps ? ` (+${result.rimSteps} rim steps)` : '')
+            + ` · thread ≈ ${threadLengthM(result).toFixed(0)} m`
+            + ` · quadrants: ${q} · unused pins: ${result.unusedPins}`
+            + (result.hitLimit ? ' · (max lines reached — raise Max lines for more)' : '');
+        }
+      };
+
+      const w = getWorker();
+      if (w) {
+        w.onmessage = (e) => onMsg(e.data);
+        w.onerror = () => {
+          w.terminate();
+          workerBroken = true;
+          if (activeToken === runToken) render();
+        };
+        w.postMessage(params, [params.lum.buffer]);
+        job = { cancel: () => { activeToken = null; w.terminate(); } };
+      } else {
+        const it = stringArtGlobalSolve(params);
+        let cancelled = false;
+        job = { cancel: () => { cancelled = true; activeToken = null; } };
+        const step = () => {
+          if (cancelled) return;
+          const r = it.next();
+          onMsg(r.value);
+          if (!r.done) setTimeout(step, 0);
+        };
+        step();
+      }
+    }
+
+    let renderTimer = null;
+    function scheduleRender() {
+      updateLabels();
+      if (!rawImage) return;
+      if (viewMode === 'frame') {
+        redrawPreview();
+        return;
+      }
+      clearTimeout(renderTimer);
+      renderTimer = setTimeout(render, 280);
+    }
+
+    // ---------- built-in synthetic test shapes ----------
+    function loadSample(kind) {
+      const N = 600;
+      const off = document.createElement('canvas');
+      off.width = off.height = N;
+      const ctx = off.getContext('2d');
+      ctx.fillStyle = '#f8f8f8';
+      ctx.fillRect(0, 0, N, N);
+
+      if (kind === 'square') {
+        ctx.fillStyle = '#080808';
+        ctx.fillRect(N * 0.275, N * 0.275, N * 0.45, N * 0.45);
+      } else if (kind === 'ring') {
+        ctx.strokeStyle = '#080808';
+        ctx.lineWidth = N * 0.11;
+        ctx.beginPath();
+        ctx.arc(N / 2, N / 2, N * 0.23, 0, 2 * Math.PI);
+        ctx.stroke();
+      } else if (kind === 'star') {
+        ctx.fillStyle = '#080808';
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const r = i % 2 === 0 ? N * 0.36 : N * 0.15;
+          const a = (i * Math.PI) / 5 - Math.PI / 2;
+          const x = N / 2 + r * Math.cos(a), y = N / 2 + r * Math.sin(a);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fill();
+      } else if (kind === 'portrait') {
+        const s = N / 400;
+        // Hair
+        ctx.fillStyle = '#222';
+        ctx.beginPath(); ctx.ellipse(200 * s, 182 * s, 115 * s, 128 * s, 0, 0, 2 * Math.PI); ctx.fill();
+        // Shoulders
+        ctx.fillStyle = '#333';
+        ctx.beginPath(); ctx.ellipse(200 * s, 380 * s, 150 * s, 80 * s, 0, 0, 2 * Math.PI); ctx.fill();
+        // Neck
+        ctx.fillStyle = '#b0b0b0';
+        ctx.fillRect(166 * s, 274 * s, 68 * s, 68 * s);
+        // Face with soft shading gradient
+        const grad = ctx.createLinearGradient(115 * s, 100 * s, 285 * s, 260 * s);
+        grad.addColorStop(0, '#dedede');
+        grad.addColorStop(0.6, '#c4c4c4');
+        grad.addColorStop(1, '#989898');
+        ctx.fillStyle = grad;
+        ctx.beginPath(); ctx.ellipse(200 * s, 200 * s, 84 * s, 104 * s, 0, 0, 2 * Math.PI); ctx.fill();
+        // Hairline bangs
+        ctx.fillStyle = '#1c1c1c';
+        ctx.beginPath(); ctx.ellipse(200 * s, 118 * s, 96 * s, 46 * s, 0, Math.PI, 2 * Math.PI); ctx.fill();
+        // Eyebrows
+        ctx.strokeStyle = '#1e1e1e';
+        ctx.lineWidth = 5 * s;
+        ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(160 * s, 174 * s, 24 * s, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+        ctx.beginPath(); ctx.arc(240 * s, 174 * s, 24 * s, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+        // Eyes
+        for (const ex of [160, 240]) {
+          ctx.fillStyle = '#efefef';
+          ctx.strokeStyle = '#252525';
+          ctx.lineWidth = 2.5 * s;
+          ctx.beginPath(); ctx.ellipse(ex * s, 186 * s, 18 * s, 11 * s, 0, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#151515';
+          ctx.beginPath(); ctx.arc(ex * s, 186 * s, 9.5 * s, 0, 2 * Math.PI); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc((ex - 3) * s, 183 * s, 2.8 * s, 0, 2 * Math.PI); ctx.fill();
+        }
+        // Nose
+        ctx.strokeStyle = '#5a5a5a';
+        ctx.lineWidth = 3 * s;
+        ctx.beginPath();
+        ctx.moveTo(200 * s, 188 * s);
+        ctx.lineTo(194 * s, 226 * s);
+        ctx.lineTo(208 * s, 230 * s);
+        ctx.stroke();
+        // Lips
+        ctx.fillStyle = '#555';
+        ctx.beginPath(); ctx.ellipse(200 * s, 258 * s, 28 * s, 10 * s, 0, 0, 2 * Math.PI); ctx.fill();
+        ctx.strokeStyle = '#1f1f1f';
+        ctx.lineWidth = 2.5 * s;
+        ctx.beginPath(); ctx.moveTo(172 * s, 258 * s); ctx.lineTo(228 * s, 258 * s); ctx.stroke();
+      }
+
+      rawImage = off;
+      panX = 0; panY = 0;
+      zoomSlider.value = '1.00';
+      updateLabels();
+      render();
+    }
+
+    function loadImageFile(file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          rawImage = img;
+          panX = 0; panY = 0;
+          zoomSlider.value = '1.00';
+          updateLabels();
+          render();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // ---------- exports ----------
+    function needResult() {
+      if (!result || result.sequence.length < 2) {
+        infoText.textContent = '⚠️ Render a pattern first.';
+        return false;
+      }
+      if (job) {
+        infoText.textContent = '⏳ Still computing — please wait.';
+        return false;
+      }
+      return true;
+    }
+
+    function sequenceRows(r) {
+      const seq = r.sequence.map(p => p + 1);
+      const rows = [];
+      for (let i = 0; i < seq.length; i += 10) {
+        const chunk = seq.slice(i, i + 10);
+        rows.push(`${String(i + 1).padStart(5, ' ')}:  ${chunk.join(' → ')}`);
+      }
+      return rows;
+    }
+
+    function exportPDF() {
+      if (!needResult()) return;
+      if (!window.jspdf) {
+        infoText.textContent = '❌ PDF library failed to load (offline?). Try SVG or Path (.txt) export.';
+        return;
+      }
+      const s = settings();
+      const r = result;
+      // Cap export pixel canvas at 4200px so huge 80cm @ 300DPI doesn't exceed browser canvas memory
+      const exportSize = Math.min(4200, getExportSizePx());
+      const exportCanvas = document.createElement('canvas');
+      exportCanvas.width = exportCanvas.height = exportSize;
+      drawPhysicalStringArt(exportCanvas, r, { showNumbers: s.showNumbers, showHeatmap: false, overlay: 0 });
+
+      const { jsPDF } = window.jspdf;
+      const artCm = r.diameterCm / RING;
+      const marginCm = 1;
+      const pageCm = artCm + marginCm * 2;
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'cm', format: [pageCm, pageCm] });
+      pdf.addImage(exportCanvas.toDataURL('image/jpeg', 0.95), 'JPEG', marginCm, marginCm, artCm, artCm);
+
+      const pageW = 21, pageH = 29.7, margin = 1.5;
+      const fontPt = 10, lineH = (fontPt * 1.25) / 72 * 2.54;
+      const perPage = Math.floor((pageH - 2 * margin) / lineH);
+      const lines = [
+        `String Art Pro v6 — ${r.pins} pins, ${r.sequence.length - 1} steps (${r.coreLines} chords + ${r.rimSteps} rim steps)`,
+        `Diameter: ${r.diameterCm} cm   Thread: ${r.threadMm} mm   Est. length: ${threadLengthM(r).toFixed(0)} m`,
+        'Pins are numbered 1..N clockwise from top (12 o\'clock). Follow step by step with one continuous thread.',
+        '',
+        ...sequenceRows(r),
+      ];
+      pdf.setFont('courier', 'normal');
+      pdf.setFontSize(fontPt);
+      for (let i = 0; i < lines.length; i++) {
+        if (i % perPage === 0) pdf.addPage([pageW, pageH], 'portrait');
+        pdf.text(lines[i].replace(/→/g, '>'), margin, margin + lineH * (1 + i % perPage));
+      }
+
+      pdf.save(`string-art-v6-${r.diameterCm}cm-${r.pins}pins-${r.coreLines}lines.pdf`);
+      infoText.textContent = `📄 PDF exported: ${r.diameterCm} cm true size (${exportSize}px) + pin-by-pin build sheet.`;
+    }
+
+    function exportSVG() {
+      if (!needResult()) return;
+      const r = result;
+      const s = settings();
+      const artMm = (r.diameterCm * 10) / RING;
+      const half = artMm / 2;
+      const radius = (r.diameterCm * 10) / 2;
+      const isDark = r.mode === 'dark';
+      const bg = isDark ? '#f8f6f0' : '#0d0d16';
+      const stroke = isDark ? '#121214' : '#f5eed8';
+      const pts = [];
+      for (let i = 0; i < r.pins; i++) {
+        const a = (i / r.pins) * 2 * Math.PI - Math.PI / 2;
+        pts.push([half + radius * Math.cos(a), half + radius * Math.sin(a), a]);
+      }
+      const parts = [
+        `<?xml version="1.0" encoding="UTF-8"?>`,
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${artMm.toFixed(2)}mm" height="${artMm.toFixed(2)}mm" viewBox="0 0 ${artMm.toFixed(2)} ${artMm.toFixed(2)}">`,
+        `<circle cx="${half.toFixed(2)}" cy="${half.toFixed(2)}" r="${radius.toFixed(2)}" fill="${bg}" />`,
+        `<g stroke="${stroke}" stroke-width="${r.threadMm.toFixed(3)}" stroke-opacity="0.85" fill="none" stroke-linecap="round">`,
+      ];
+      for (let i = 1; i < r.sequence.length; i++) {
+        const p1 = pts[r.sequence[i - 1]], p2 = pts[r.sequence[i]];
+        parts.push(`<line x1="${p1[0].toFixed(2)}" y1="${p1[1].toFixed(2)}" x2="${p2[0].toFixed(2)}" y2="${p2[1].toFixed(2)}"/>`);
+      }
+      parts.push(`</g>`);
+      if (s.showNumbers) {
+        const lr = radius + artMm * 0.04;
+        const fontMm = Math.max(2.0, Math.min(artMm / 65, (2 * Math.PI * lr / r.pins) * 0.8));
+        const step = [1, 2, 5, 10, 20].find(k => (2 * Math.PI * lr / r.pins) * k > fontMm * 0.65 * String(r.pins).length * 1.15) || 20;
+        parts.push(`<g fill="${isDark ? '#555' : '#c2b384'}" font-family="sans-serif" font-size="${fontMm.toFixed(2)}" text-anchor="middle" dominant-baseline="central">`);
+        for (let i = 0; i < r.pins; i += step) {
+          const lx = half + lr * Math.cos(pts[i][2]), ly = half + lr * Math.sin(pts[i][2]);
+          parts.push(`<text x="${lx.toFixed(2)}" y="${ly.toFixed(2)}">${i + 1}</text>`);
+        }
+        parts.push(`</g>`);
+      }
+      parts.push(`</svg>`);
+
+      const url = URL.createObjectURL(new Blob([parts.join('\n')], { type: 'image/svg+xml;charset=utf-8' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `string-art-v6-${r.diameterCm}cm-${r.pins}pins-${r.coreLines}lines.svg`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      infoText.textContent = `📐 SVG exported at true physical size (${r.diameterCm} cm circle, ${r.threadMm} mm stroke).`;
+    }
+
+    function exportPathText() {
+      if (!needResult()) return;
+      const r = result;
+      const text =
+        `String Art Pro v6 — Continuous Pin Path\n`
+        + `Pins: ${r.pins}   Lines: ${r.coreLines} (+${r.rimSteps} rim steps)   Diameter: ${r.diameterCm} cm   Thread: ${r.threadMm} mm\n`
+        + `Estimated thread length: ${threadLengthM(r).toFixed(1)} m\n`
+        + `Pins are numbered 1..${r.pins} clockwise from the top (12 o'clock).\n\n`
+        + sequenceRows(r).join('\n') + '\n';
+      const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `string-art-v6-path-${r.pins}pins-${r.coreLines}lines.txt`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      infoText.textContent = '🧾 Continuous pin path exported as .txt.';
+    }
+
+    function printArt() {
+      if (!needResult()) return;
+      const dataUrl = canvas.toDataURL('image/png');
+      const win = window.open('', '_blank');
+      if (!win) { infoText.textContent = '⚠️ Popup blocked. Allow popups to print.'; return; }
+      win.document.write(
+        `<html><head><title>String Art Print Preview</title>`
+        + `<style>body{margin:0;display:flex;justify-content:center;align-items:center;height:100vh;background:#fff}`
+        + `img{max-width:100%;max-height:100%;object-fit:contain}</style>`
+        + `</head><body><img src="${dataUrl}" onload="window.print();"></body></html>`
+      );
+      win.document.close();
+    }
+
+    function resetAll() {
+      stopJob();
+      const defaults = {
+        pinsSlider: '300', linesSlider: '4000', threadSlider: '0.15', edgeSlider: '2.5',
+        zoomSlider: '1.00', brightnessSlider: '0', contrastSlider: '1.15', sharpnessSlider: '1.1',
+        diameterSlider: '30', dpiSlider: '300', sizeSlider: '900', overlaySlider: '0',
+      };
+      for (const [id, v] of Object.entries(defaults)) $(id).value = v;
+      colorSelect.value = 'dark';
+      qualitySelect.value = '260';
+      bgRemoveCheck.checked = false;
+      showPinNumbersCheck.checked = true;
+      showPinHeatmapCheck.checked = false;
+      rawImage = null;
+      result = null;
+      panX = 0; panY = 0;
+      fileInput.value = '';
+      progressBar.style.width = '0%';
+      updateLabels();
+      setViewMode('result');
+      infoText.textContent = '↺ Reset to defaults · upload an image or pick a quick test shape.';
+    }
+
+    // ---------- event wiring ----------
+    function init() {
+      [pinsSlider, linesSlider, threadSlider, edgeSlider, brightnessSlider, contrastSlider, sharpnessSlider, diameterSlider, zoomSlider].forEach(el => {
+        el.addEventListener('input', () => {
+          updateLabels();
+          if (viewMode === 'frame' && rawImage) redrawPreview();
+        });
+        el.addEventListener('change', scheduleRender);
+      });
+      [colorSelect, qualitySelect, bgRemoveCheck].forEach(el => el.addEventListener('change', scheduleRender));
+
+      [sizeSlider, overlaySlider].forEach(el => {
+        el.addEventListener('input', () => { updateLabels(); if (!job) redrawPreview(); });
+      });
+      [showPinNumbersCheck, showPinHeatmapCheck].forEach(el => {
+        el.addEventListener('change', () => { if (!job) redrawPreview(); });
+      });
+      dpiSlider.addEventListener('input', updateLabels);
+
+      tabResult.addEventListener('click', () => setViewMode('result'));
+      tabFrame.addEventListener('click', () => setViewMode('frame'));
+
+      renderBtn.addEventListener('click', render);
+      stopBtn.addEventListener('click', () => {
+        if (!job) return;
+        stopJob();
+        progressBar.style.width = '0%';
+        infoText.textContent = '⏹ Cancelled.';
+      });
+      resetBtn.addEventListener('click', resetAll);
+      resetFiltersBtn.addEventListener('click', () => {
+        zoomSlider.value = '1.00';
+        brightnessSlider.value = '0';
+        contrastSlider.value = '1.15';
+        sharpnessSlider.value = '1.1';
+        bgRemoveCheck.checked = false;
+        panX = 0; panY = 0;
+        updateLabels();
+        if (viewMode === 'frame') redrawPreview();
+        else scheduleRender();
+      });
+
+      pdfBtn.addEventListener('click', exportPDF);
+      svgBtn.addEventListener('click', exportSVG);
+      pathTxtBtn.addEventListener('click', exportPathText);
+      printBtn.addEventListener('click', printArt);
+
+      fileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) loadImageFile(e.target.files[0]);
+      });
+      document.querySelectorAll('.sample-pill').forEach(btn => {
+        btn.addEventListener('click', () => loadSample(btn.dataset.sample));
+      });
+
+      updateLabels();
+      redrawPreview();
+    }
+
+    init();
+  })();
+</script>
+</body>
+</html>

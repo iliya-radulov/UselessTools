@@ -12,47 +12,42 @@ A design note on orientation: the app fits the **photo to the canvas** (crops/sc
 
 ## Controls
 
-| Control | What it does |
-|---|---|
-Current app: **`string-art-pro-v5.html`** (open it in a browser; no install needed).
+Current app: **`string-art-pro-v6.html`** (open it in a browser; no install needed).
 
 | Control | What it does |
 |---|---|
-| Pins | Number of pins around the circle (max 500) |
-| Lines (maximum) | Upper limit on thread segments — the algorithm usually stops earlier on its own (see below) |
-| Thread thickness (mm) | The real diameter of your thread. Used by the calculation, not only for display: thinner thread means more lines and finer tones |
-| Thread / board | Black thread on a white board, or white thread on a black board (the pattern is computed for the one you pick) |
-| Detail | Size of the calculation grid: Fast 300 px, Normal 400 px, High 560 px |
-| Contrast / Sharpness | Pre-processing applied to the photo before the path is calculated |
-| Remove background | Turns near-white areas pure white, so no thread goes there |
-| Show pin numbers | Toggle the numbered labels around the circle |
-| Diameter (cm) | Diameter of your pin circle; the PDF prints it at exactly this size |
-| DPI | Print resolution of the PDF image |
-| Preview canvas px | On-screen resolution only — changing it redraws, it doesn't recompute |
+| Pins | Number of pins around the circle (80–500). With v6's global solver, raising pins genuinely sharpens curves and detail while keeping pin usage balanced around the ring |
+| Max lines | Upper limit on chord segments; use thinner thread for more woven lines and smoother tonal gradients |
+| Thread thickness (mm) | Real physical thread diameter, modelled in linear light (Beer-Lambert + sRGB gamma 2.2) in both the solver and preview |
+| Thread / board | Black thread on white board, or white thread on black board |
+| Calculation grid | Solver grid resolution: Fast 220 px, Balanced 260 px, High 320 px |
+| Edge detail boost | Sobel edge-importance weight that protects fine features (eyes, eyebrows, thin lines) from being suppressed by light backgrounds |
+| Zoom / Frame Photo | Switch to **Frame / Crop Photo** to drag and zoom your subject tightly inside the pin ring before rendering |
+| Brightness / Contrast / Sharpness | Pre-processing applied to the photo before solving |
+| Remove near-white bg | Turns near-white (or near-black in light mode) areas into clean background |
+| Pin numbers / Pin load ring | Toggle numbered labels around the circle and an optional color-coded ring showing how evenly each pin is used |
+| Photo peek | Blend the framed source photo over the string art preview to compare accuracy |
+| Circle diameter (cm) / PDF DPI | Physical size of the pin circle for true-size PDF and SVG export |
+| Preview size | On-screen resolution only — changing it redraws without recomputing |
 
-Changing any setting that affects the pattern recomputes it automatically. The pattern is drawn live while it is computed, and **Stop** keeps what has been computed so far. The algorithm is deterministic — the same settings always produce the same pattern.
-
-**Tips for a recognisable result:** use a photo with a clear subject and a plain light background (or tick *Remove background*), raise **Pins** to 300–500, and use thin thread (0.1–0.15 mm). With 500 pins, 0.08 mm thread and *High* detail, a computation takes around 20–30 s.
+Built-in **Quick test shapes** (*Portrait*, *Ring*, *Square*, *Star*) let you test symmetry, detail, and settings without uploading a photo.
 
 ## Exporting
 
-- **📄 Export PDF (Real Size)** — a PDF with the artwork at true physical size (page sized to your diameter, not cropped to A4), followed by extra pages listing the ordered pin sequence to follow when stringing.
-- **🧾 Path as text** — the same pin sequence as a plain `.txt` file, handy to keep open on a phone or tablet while working.
-- **🖨️ Print preview** — opens the current on-screen preview in a print dialog.
+- **📄 Export PDF (Real Size)** — artwork rendered at true physical size (page sized to your diameter, not cropped to A4), followed by numbered pin-by-pin build sheet pages.
+- **📐 Export SVG** — vector output in true millimeters (`mm`) with physical stroke width, ideal for crisp printing or pin-template cutting.
+- **🧾 Path (.txt)** — continuous pin sequence as a plain text file for stringing from a phone or tablet.
+- **🖨️ Print** — opens the current on-screen preview in a print dialog.
 
-## How the pattern is generated
+## How the pattern is generated (v6)
 
-The current algorithm:
+Instead of greedily chaining one line at a time from pin 1 (which caused sector clumping, asymmetry, early dead-ends, and missing facial details in v1–v5), v6 uses a **3-stage global optical solver**:
 
-- Maintains a **simulated rendering** of the artwork (starts blank) alongside a **target** derived from the photo (how dark each pixel should end up).
-- Models thread physically: one line covers *thread thickness ÷ grid-pixel size* of every pixel it crosses, and overlapping threads combine like layers of semi-transparent ink. The preview and the PDF are drawn with the same model, so what you see is what the calculation aimed for.
-- Never uses the same pin-to-pin chord twice, so the thread doesn't bounce back and forth between two pins.
-- For every candidate pin-to-pin line, traces its exact pixel coverage using **Xiaolin Wu's anti-aliased line algorithm**, and scores it by how much it would reduce total *squared error* between the simulation and the target — not just "how dark are the pixels it crosses."
-- Picks whichever candidate improves the picture the most, adds it, updates the simulation, and repeats.
-- **Stops itself early** once no remaining line would improve the picture further, rather than forcing out however many lines the slider asked for. The status bar and both exports report however many lines actually got used.
-- Runs the search on a fixed internal resolution independent of your preview size or export DPI, so pattern quality and generation time stay predictable no matter what you're eventually printing to. The search runs in a background Web Worker, so the page stays responsive.
+1. **Global Continuous Optimization (Coordinate Descent):** Optimizes all candidate pin-to-pin chords simultaneously in physical Beer-Lambert optical-depth space, with exact diagonal length coverage ($\sqrt{1 + g^2}$), Sobel edge-importance weighting, and gentle regularization that distributes thread evenly across neighboring pins.
+2. **Global Perceptual Binary Refinement:** Refines the active chord set (`0` or `1`) directly against perceptual sRGB brightness (`gamma 2.2`), allowing both additions and removals so early chords never lock in mistakes.
+3. **Single Continuous Thread Routing (Eulerian Trail):** Pairs any odd-degree pins along the outer perimeter nails (zero interior crossings) and runs Hierholzer's algorithm to produce one unbroken pin-to-pin sequence that traverses every optimized chord exactly once.
 
-If the status says *limit reached*, raise **Lines**. If it stopped on its own and the picture still looks coarse, use thinner thread or more pins.
+The on-screen preview and PDF export render with the exact same linear-light Beer-Lambert optical model, so preview, print, and real physical thread match.
 
 ## Credits
 
@@ -71,4 +66,5 @@ No code was copied directly from either project — both were read for their app
 | v2 | Fixed PDF export (page now matches real diameter instead of being cropped to A4, no more DOM-screenshot/blank-page bug), fixed pin numbers rendering inside the circle, added the exported pin-sequence text/PDF pages, first pass at a residual-based (subtract-until-satisfied) greedy algorithm. |
 | v3 | Replaced fixed-sample line scoring with exact Bresenham pixel tracing plus per-pin-pair caching, decoupled pattern computation from preview/export resolution, made generation async/chunked with a progress readout so large settings don't freeze the tab. |
 | v4 | Replaced the residual model with proper simulated-render + squared-error scoring, switched line tracing to anti-aliased Wu's algorithm, added natural early-stopping. |
-| v5 *(current)* | Fixed the preview showing a photo negative (dark-thread pattern drawn as light thread on black) and the over-exposed look (preview lines were far heavier than the calculation assumed): thread is now modelled by its real thickness, the same way in calculation, preview and PDF. Added black-on-white / white-on-black choice, no chord reuse, centre crop instead of squashing the photo, round canvas (was stretched into an ellipse), working *Remove background*, computation in a Web Worker with live drawing and Stop, auto re-render, preview-size changes without recomputing, step-numbered path export, and the PDF circle printed at exactly the chosen diameter. |
+| v5 | Fixed the preview showing a photo negative (dark-thread pattern drawn as light thread on black) and the over-exposed look (preview lines were far heavier than the calculation assumed): thread is now modelled by its real thickness, the same way in calculation, preview and PDF. Added black-on-white / white-on-black choice, no chord reuse, centre crop instead of squashing the photo, round canvas (was stretched into an ellipse), working *Remove background*, computation in a Web Worker with live drawing and Stop, auto re-render, preview-size changes without recomputing, step-numbered path export, and the PDF circle printed at exactly the chosen diameter. |
+| v6 *(current)* | Replaced forward-only greedy chaining with a **global optical solver** (continuous non-negative coordinate descent over all chords + perceptual sRGB binary add/drop refinement + Hierholzer's Eulerian trail for a single unbroken thread). Fixed linear-light vs. sRGB gamma mismatch, diagonal coverage anisotropy ($\sqrt{1 + g^2}$), white-background feature erasure via Sobel edge-importance weighting, and uneven/asymmetric pin clumping when scaling up pins. Added interactive drag-to-pan/zoom circular framing, photo peek overlay, pin-load distribution ring, built-in test shapes, and true-size SVG export. |
