@@ -2,7 +2,11 @@
 
 ```text
 Let's build a book analyzer, based on Megan Silvey ipynb  [Build Three Real-World Python Applications] https://github.com/LinkedInLearning/build-three-real-world-python-applications-4379002/tree/main/Chapter%203. I will try to give a step by step description and test each part carefully.
-````
+```
+# To run the app, use
+```bash
+streamlit run app_final_complete.py
+```
 
 We'll start with the basics and build up.
 📋 Step 1: Set Up Your Environment
